@@ -14,15 +14,17 @@ import os
 
 def main() -> None:
     os.umask(0o022)
-    name = os.listdir("/input")[0]
-    with open(f"/input/{name}", encoding="utf-8") as f:
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR") or os.environ.get("INPUT_DIR") or "/input"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.environ.get("OUTPUT_DIR") or "/output"
+    name = next((f for f in os.listdir(in_dir) if f.endswith(".in")), os.listdir(in_dir)[0])
+    with open(f"{in_dir}/{name}", encoding="utf-8") as f:
         words = f.read().split()
     groups: dict[str, list[str]] = {}
     for w in words:
         key = "".join(sorted(w.casefold()))
         groups.setdefault(key, []).append(w)
-    os.makedirs("/output", exist_ok=True)
-    out = f"/output/{name[:-3] if name.endswith('.in') else name}.out"
+    os.makedirs(out_dir, exist_ok=True)
+    out = f"{out_dir}/{name[:-3] if name.endswith('.in') else name}.out"
     with open(out, "w", encoding="utf-8") as f:
         f.write("".join(" ".join(g) + "\n" for g in groups.values()))
     os.chmod(out, 0o644)
